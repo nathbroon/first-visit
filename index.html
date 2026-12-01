@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101318" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Everything a first-time visitor needs for any city: airport, transport, taxis, food, sights, etiquette and more.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="First Visit">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>First Visit City Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Narrow:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a seasoned friend's pocket brief — direct, practical, warm.
+   IDEA: airmail envelope + boarding pass; each city is a ticket you open in tabs.
+   PICTURE: a generated skyline whose sky follows the city's real local time, with the clock on it.
+   COLOUR and TYPE: white paper, airmail red #e23b2e and blue #2350b8, black ink; Archivo 800 + Archivo.
+   LAYOUT: sticky top bar + tabs (bottom bar on phones); each tab one calm screen of cards and charts. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#101318);--paper:light-dark(#fff,#181c23);--ink:light-dark(#121212,#eeece6);--mute:light-dark(#5b5d63,#a4a7ae);--line:light-dark(#e3e0d8,#2b3039);--red:#e23b2e;--blue:light-dark(#2350b8,#7c9cf0);--soft:light-dark(#eef2fb,#1c2433)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.air{height:8px;background:repeating-linear-gradient(-45deg,var(--red) 0 16px,transparent 16px 26px,#2350b8 26px 42px,transparent 42px 52px)}
+.bar{position:sticky;top:0;padding-top:env(safe-area-inset-top);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;gap:12px;align-items:center;padding:10px max(4vw,14px);max-width:1300px;margin:0 auto;flex-wrap:wrap}
+.brand{font-weight:800;font-size:19px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.brand svg{width:26px;height:26px}
+form{display:flex;gap:8px;flex:1 1 300px}
+input,select{font:inherit;font-size:16px;padding:9px 14px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+input:focus,select:focus{border-color:var(--ink)}
+button,.btn{font:600 15px Archivo,sans-serif;min-height:44px;padding:9px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;white-space:nowrap}
+.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.ghost:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tabs{display:flex;gap:4px;padding:0 max(4vw,14px);max-width:1300px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;background:none;color:var(--mute);border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;display:flex;align-items:center;gap:8px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.tabs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.panel{position:absolute;right:max(4vw,14px);top:calc(64px + env(safe-area-inset-top));max-height:75vh;overflow:auto;width:min(360px,calc(100vw - 28px));background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.18);z-index:30}
+.panel[hidden]{display:none}
+.panel h3{margin:4px 0 8px}.panel textarea{width:100%;font:14px/1.4 ui-monospace,monospace;min-height:80px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px}.panel .sm{min-height:36px;padding:5px 12px;font-size:14px}.panel details{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}.panel summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.gl{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:4px 0}
+.gl button:first-child{flex:1;text-align:left;background:none;color:var(--ink);border:0;padding:8px 4px}
+.gl small{color:var(--mute);font-weight:400}
+.x{background:none;color:var(--mute);border:0;min-width:44px;font-size:20px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{min-height:36px;padding:5px 12px;font-size:14px}
+.status{display:none;max-width:1300px;margin:0 auto;padding:10px max(4vw,14px);font-weight:600;gap:10px;align-items:center}
+.status.on{display:flex}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--red);animation:p 1s infinite alternate;flex:none}
+@keyframes p{to{background:#2350b8;transform:scale(.6)}}
+main{max-width:1300px;margin:0 auto;padding:22px max(4vw,14px) 40px}
+h1,h2,h3{font-weight:800;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(23px,2.8vw,30px);margin:34px 0 14px}h3{font-size:17px;line-height:1.25}
+.lab{font:600 13px 'Archivo Narrow',Archivo,sans-serif;color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);border:2px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--paper)}
+.htxt{padding:clamp(18px,3vw,32px);display:flex;flex-direction:column;gap:6px}
+.city{font-size:clamp(40px,6.5vw,72px);font-weight:800;line-height:.95;letter-spacing:-.02em;overflow-wrap:anywhere}
+.codes{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.code{font-weight:800;font-size:14px;padding:3px 9px;border-radius:6px;background:var(--red);color:#fff}
+.scene{position:relative;min-height:320px;border-left:2px dashed var(--line);background:#7fb6f0}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.clockcard{position:absolute;left:16px;top:16px;background:rgba(255,255,255,.92);color:#121212;border-radius:12px;padding:10px 14px;max-width:calc(100% - 32px)}
+.clock{font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clockcard .lab{color:#555}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:12px}
+.glance{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(190px,24%),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:16px}
+.glance div{background:var(--paper);padding:12px 16px}.glance b{display:block;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:15px 18px}
+.card p{margin:6px 0 0;color:var(--mute)}.card .tip{color:var(--ink);font-size:15px}
+.card a{color:var(--blue);font-weight:600;font-size:14px}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-size:13px;font-weight:800;margin-right:8px;vertical-align:2px}
+.num.b{background:#2350b8}
+.card.flash{outline:3px solid var(--red)}
+ul.list{margin:6px 0 0;padding-left:1.1em}ul.list li{margin:4px 0}
+.no h3{color:var(--red)}.yes h3{color:var(--blue)}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ax{fill:var(--mute);font:13px Archivo,sans-serif}.gridl{stroke:var(--line)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+.strip{display:grid;grid-template-columns:4.5em repeat(24,minmax(0,1fr));gap:2px;font-size:13px;align-items:center}
+.strip div{height:30px;border-radius:3px;display:grid;place-items:center;font-variant-numeric:tabular-nums;font-size:13px}
+.strip .n{background:light-dark(#2b3556,#2b3556);color:#cfd6ee}.strip .d{background:light-dark(#ffe9b8,#5c4a1f);color:var(--ink)}
+.strip .o{box-shadow:inset 0 -4px 0 var(--red)}
+.strip .h{background:none;justify-items:start;font-weight:600;height:auto}
+.rows{display:grid;gap:14px}
+.row .t{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.track{height:14px;background:var(--soft);border-radius:7px;margin:6px 0 4px;overflow:hidden}
+.track span{display:block;height:100%;border-radius:7px;background:var(--red)}
+.track span.c{background:#2350b8}
+.row small{color:var(--mute);font-size:14px}
+.nw{white-space:nowrap}
+table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute)}
+.say{color:var(--mute);font-style:italic}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check input{width:22px;height:22px;min-height:0;flex:none;margin-top:1px;accent-color:var(--red)}
+.check input:checked+span{color:var(--mute);text-decoration:line-through}
+.prog{height:8px;background:var(--soft);border-radius:4px;margin:8px 0;overflow:hidden}.prog span{display:block;height:100%;background:#2350b8}
+.conv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.big{font-size:clamp(26px,4vw,36px);font-weight:800;font-variant-numeric:tabular-nums}
+.ov{position:fixed;inset:0;background:rgba(10,12,18,.88);z-index:50;display:grid;place-items:center;padding:20px}
+.ov[hidden]{display:none}
+.ovc{background:#fff;color:#121212;border-radius:20px;padding:clamp(22px,5vw,48px);max-width:640px;width:100%;text-align:center}
+.ovc .s{font-size:clamp(34px,8vw,64px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--mute);margin-top:8px}
+.empty{padding:18px;border:2px dashed var(--line);border-radius:14px;color:var(--mute)}
+footer{padding:20px max(4vw,14px) 30px;color:var(--mute);font-size:14px;max-width:1300px;margin:0 auto}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.scene{border-left:0;border-top:2px dashed var(--line);min-height:260px}}
+@media(max-width:700px){
+ .tabs{position:fixed;bottom:0;left:0;right:0;background:var(--paper);border-top:1px solid var(--line);padding:2px 2px calc(2px + env(safe-area-inset-bottom));justify-content:space-around;z-index:25;gap:0}
+ .tabs button{flex:1 1 0;flex-direction:column;gap:2px;padding:6px 0;font-size:13px;border-bottom:0;border-top:3px solid transparent}
+ .tabs button[aria-selected=true]{border-top-color:var(--red)}
+ body{padding-bottom:84px}.brand span{display:none}.top{flex-wrap:nowrap;gap:8px}form{flex:1 1 0}#mine{padding:9px 10px}.panel{top:calc(60px + env(safe-area-inset-top))}
+ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:calc(7em + 14px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td:empty{display:none}
+ .strip{grid-template-columns:3.6em repeat(24,minmax(0,1fr));gap:1px}.strip div{font-size:0;height:24px}.strip .h{font-size:13px}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="air"></div>
+<div class="bar">
+  <div class="top">
+    <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="5" width="24" height="16" rx="3" fill="#e23b2e"/><path d="M1 8l12 7 12-7" stroke="#fff" stroke-width="2" fill="none"/></svg><span>First Visit</span></div>
+    <form id="f"><input id="q" placeholder="Search a city" autocomplete="off" aria-label="City"><button type="submit">Go</button></form>
+    <button class="ghost" id="mine" type="button" aria-expanded="false">My guides</button>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Guide sections"></nav>
+  <div class="status" id="status"><span class="dot"></span><span id="stxt"></span></div>
+  <div class="panel" id="panel" hidden></div>
+</div>
+<main id="out"></main>
+<footer>Guides are written by Claude and saved in this browser. Prices, routes, rates and rules change — confirm anything critical (entry rules, fares, opening hours) with official sources before you travel.</footer>
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-label="Phrase card"><div class="ovc"><div class="lab" id="ovl"></div><div class="s" id="ovs"></div><p id="ovr" class="say" style="font-size:20px"></p><button id="ovx" type="button">Close</button></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arr=v=>Array.isArray(v)?v:[];
+const num=v=>{const n=parseFloat(v);return Number.isFinite(n)?n:null};
+const slug=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const TOKYO={city:"Tokyo",country:"Japan",iata:["HND","NRT"],timezone:"Asia/Tokyo",generatedAt:"Built-in sample",
+summary:"Vast, spotless, very safe and easy once you learn the trains. Think of it as a cluster of distinct neighbourhoods rather than one centre.",
+glance:{currency:"Japanese yen (¥, JPY)",language:"Japanese; English on transit signs",plugs:"Type A/B, 100 V",emergency:"110 police · 119 fire & ambulance",tipping:"Not done, and can cause confusion",water:"Tap water is safe",drivingSide:"Left",bestTime:"Late Mar–early Apr (blossom) and Oct–Nov"},
+fx:{code:"JPY",perEUR:170,perUSD:150,perGBP:195},
+climate:[["Jan",10,1,52],["Feb",11,2,56],["Mar",14,5,118],["Apr",19,10,125],["May",23,15,138],["Jun",26,19,168],["Jul",30,23,154],["Aug",31,24,168],["Sep",27,21,210],["Oct",22,15,198],["Nov",17,9,93],["Dec",12,4,51]].map(([m,hi,lo,rain])=>({m,hi,lo,rain})),
+arrival:[
+{from:"Haneda (HND)",option:"Keikyu line to Shinagawa",mins:18,time:"15–20 min",cost:"About ¥300",note:"Cheapest and quickest; easy JR transfers at Shinagawa."},
+{from:"Haneda (HND)",option:"Tokyo Monorail to Hamamatsucho",mins:18,time:"15–20 min",cost:"About ¥500",note:"Connects to the JR Yamanote loop."},
+{from:"Haneda (HND)",option:"Taxi",mins:35,time:"25–45 min",cost:"Roughly ¥7,000–12,000",note:"Late-night surcharge after 22:00."},
+{from:"Narita (NRT)",option:"Keisei Skyliner to Ueno",mins:41,time:"About 40 min",cost:"About ¥2,600",note:"Fastest to the east side and Asakusa."},
+{from:"Narita (NRT)",option:"Narita Express (N'EX)",mins:60,time:"About 60 min",cost:"About ¥3,000",note:"Direct to Tokyo, Shinjuku and Shibuya; luggage racks."},
+{from:"Narita (NRT)",option:"Limousine or budget bus",mins:90,time:"60–120 min",cost:"About ¥1,300–3,200",note:"Drops at major hotels and stations; good with heavy bags."}],
+transit:{summary:"JR lines (the Yamanote loop is the backbone), Tokyo Metro and Toei subways. Fast, frequent and on time; Google Maps routes it well.",pass:"Get a Suica or PASMO IC card (Welcome Suica for visitors), or add Suica to Apple Wallet. Tap in and out; it also pays in convenience stores.",hours:"Roughly 05:00 to just after midnight. No night trains.",tips:["Avoid 07:30–09:30 rush hour with luggage.","Stand on the left on escalators in Tokyo.","Women-only carriages run at peak times on some lines.","In big stations, follow the exit number shown in your maps app."]},
+rides:[{name:"GO",type:"Taxi app",note:"The most widely used; hails licensed taxis, card payment in app."},{name:"Uber",type:"App",note:"Works, but books regular taxis rather than private drivers."},{name:"S.RIDE / DiDi",type:"Taxi apps",note:"Alternatives when GO is busy."},{name:"Street taxis",type:"Hail",note:"Doors open automatically; most take cards and IC cards."}],
+food:[{name:"Sushi",what:"Try a conveyor-belt spot or a counter at Tsukiji Outer Market."},{name:"Ramen",what:"Shoyu (soy) is the classic Tokyo style; order at the ticket machine."},{name:"Tonkatsu",what:"Breaded pork cutlet with shredded cabbage and sauce."},{name:"Yakitori",what:"Charcoal-grilled skewers under the tracks at Yurakucho."},{name:"Monjayaki",what:"Tokyo's runny griddle pancake — Tsukishima's speciality."},{name:"Tempura",what:"Lightly battered seafood and vegetables, best at a counter."},{name:"Konbini food",what:"Onigiri, egg sandwiches and fried chicken from 7-Eleven, Lawson and FamilyMart."},{name:"Depachika",what:"Department-store food halls; superb for picnics and gifts."}],
+see:[{name:"Senso-ji, Asakusa",why:"Tokyo's oldest temple and its lantern gate.",tip:"Go before 08:00 or after dark.",lat:35.7148,lng:139.7967},{name:"Meiji Jingu",why:"Forested shrine beside Harajuku.",tip:"Pair with Omotesando's architecture.",lat:35.6764,lng:139.6993},{name:"Shibuya Crossing",why:"The famous scramble.",tip:"Watch from Shibuya Sky or the station overpass.",lat:35.6595,lng:139.7005},{name:"Shinjuku Gyoen",why:"Huge garden, blossom hotspot.",tip:"Small entry fee; usually closed Mondays.",lat:35.6852,lng:139.7101},{name:"Tsukiji Outer Market",why:"Street food and knife shops.",tip:"Mornings; many stalls shut by early afternoon.",lat:35.6655,lng:139.7707},{name:"Ueno Park & museums",why:"Tokyo National Museum and more.",tip:"Good rainy-day plan.",lat:35.7156,lng:139.7745},{name:"teamLab Planets",why:"Immersive digital art.",tip:"Book timed tickets ahead.",lat:35.6491,lng:139.7898},{name:"Tokyo Skytree",why:"Highest viewpoint in the city.",tip:"Clear winter days show Mt Fuji.",lat:35.7101,lng:139.8107}],
+do:[{name:"Bar-hop tiny alleys",why:"Golden Gai and Omoide Yokocho in Shinjuku; some bars charge a seat fee."},{name:"Watch sumo",why:"Tournaments in January, May and September at Ryogoku."},{name:"Visit a sento or onsen",why:"Public baths are a ritual — wash before entering."},{name:"Day trip",why:"Kamakura, Nikko or Hakone (Fuji views) are each 1–2 hours away."},{name:"Shop Akihabara",why:"Electronics, anime and retro games."},{name:"Evening in Shimokitazawa",why:"Vintage shops, cafés and live music."}],
+etiquette:{do:["Queue neatly on platforms and at shops","Keep quiet on trains; no phone calls","Take shoes off where you see a raised step or slippers","Carry your rubbish home — public bins are rare","Bow slightly when thanking people","Place cash on the small tray at tills"],dont:["Eat while walking along the street","Stick chopsticks upright in rice or pass food chopstick to chopstick","Blow your nose loudly at the table","Tip","Show tattoos in baths and gyms without checking first","Photograph geiko or private homes without asking"]},
+dress:{summary:"Neat, smart-casual and layered. Locals dress well; nothing strict for tourists.",tips:["Slip-on shoes save time at temples, ryokan and some restaurants.","Socks without holes — you will be showing them.","Summers (Jun–Sep) are hot and humid; carry a small towel.","Winters are dry, around 0–10 °C; a warm coat is enough.","Carry a small umbrella in June's rainy season."]},
+phrases:[{en:"Excuse me / sorry",local:"Sumimasen",script:"すみません",say:"soo-mee-mah-sen"},{en:"Thank you",local:"Arigatō gozaimasu",script:"ありがとうございます",say:"ah-ree-gah-toh go-zai-mas"},{en:"Hello",local:"Konnichiwa",script:"こんにちは",say:"kon-nee-chee-wah"},{en:"Where is …?",local:"… wa doko desu ka?",script:"…はどこですか？",say:"wah doh-koh des-kah"},{en:"Do you have an English menu?",local:"Eigo no menyū wa arimasu ka?",script:"英語のメニューはありますか？",say:"ay-go no men-yoo wah ah-ree-mas-kah"},{en:"The bill, please",local:"O-kaikei onegaishimasu",script:"お会計お願いします",say:"oh-kai-kay oh-neh-guy-shee-mas"}],
+money:{summary:"Cards are widely accepted, but carry ¥10,000–20,000 cash for small restaurants, shrines and markets.",tips:["7-Eleven and Japan Post ATMs reliably take foreign cards.","Tax-free shopping over ¥5,000 with your passport.","Coin lockers at stations take IC cards."]},
+safety:{summary:"One of the safest big cities anywhere. Lost wallets often come back.",scams:["Touts in Kabukicho and Roppongi steering you to bars with huge bills.","Bars with unadvertised cover charges — ask first.","Earthquakes: note your hotel's exits and follow staff instructions."]},
+connectivity:"Buy an eSIM before you fly or a data SIM at the airport. Free Wi-Fi is patchy; a pocket Wi-Fi rental suits groups.",
+apps:[{name:"Google Maps",use:"Train routes, exits and platforms"},{name:"GO",use:"Taxis"},{name:"Japan Travel by NAVITIME",use:"Rail planning and passes"},{name:"Google Translate",use:"Camera translation of menus"}],
+stay:[{area:"Shinjuku",good:"Transport hub, nightlife, central",lat:35.6938,lng:139.7034},{area:"Shibuya",good:"Young, lively, good food",lat:35.658,lng:139.7016},{area:"Ginza / Tokyo Station",good:"Polished, Shinkansen access",lat:35.6717,lng:139.765},{area:"Asakusa / Ueno",good:"Traditional feel, cheaper, near Narita trains",lat:35.7118,lng:139.7966}],
+prep:["Check entry rules for your passport","Buy an eSIM","Add Suica to your phone wallet, or plan to buy a card at the airport","Book timed tickets (teamLab, Shibuya Sky)","Pack a Type A plug adapter","Bring a card with no foreign-transaction fees"],
+pack:["Slip-on shoes","Small hand towel","Coin purse","Compact umbrella","A small bag for your rubbish","Layers for heated trains and cold streets"],
+firstDay:["Buy or load a Suica card at the airport","Drop bags at your hotel (most hold luggage)","Walk Senso-ji and Nakamise street","Ramen or a konbini lunch","Sunset at Shibuya Sky, dinner in Shibuya","Early night — jet lag hits on day two"]};
+
+const SUGGEST=["Lisbon","Seoul","Mexico City","Marrakech","New York","Istanbul","Bangkok","Buenos Aires"];
+const I={overview:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',arrive:'<path d="M2 16l20-6-2-3-7 2-5-5H6l3 6-4 1-2-2H1l1 5z"/><path d="M3 21h18"/>',explore:'<path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',eat:'<path d="M3 11h18a9 9 0 01-18 0z"/><path d="M8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>',culture:'<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',tips:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h5M3 10h18"/>'};
+const TABS=[['overview','Overview'],['arrive','Arrive'],['explore','Explore'],['eat','Eat'],['culture','Culture'],['tips','Tips']];
+let current=null,tab='overview',timer=null,busy=false;
+
+const saved=()=>store.get('fv-guides')||{};
+function save(g){const s=saved();s[slug(g.city)]=g;store.set('fv-guides',s)}
+function find(k){return k==='tokyo'?(saved().tokyo||TOKYO):saved()[k]}
+
+/* ---------- time helpers ---------- */
+function hm(tz){const p=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date());const g=t=>+p.find(x=>x.type===t).value;return g('hour')+g('minute')/60}
+function offsetMin(tz){const d=new Date();return Math.round((new Date(d.toLocaleString('en-US',{timeZone:tz}))-new Date(d.toLocaleString('en-US',{timeZone:'UTC'})))/60000)}
+const myTz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/* ---------- skyline scene ---------- */
+function rng(seed){let h=1779033703^seed.length;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),3432918353),h=h<<13|h>>>19;return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+function scene(seed,hr){
+  const r=rng(seed),night=hr<6||hr>=19.5,dawn=hr>=6&&hr<8,dusk=hr>=17&&hr<19.5;
+  const sky=night?['#0a1230','#22305f']:dawn?['#8fb3e8','#f6b48a']:dusk?['#5b4a9b','#ff8a5c']:['#5f9fe6','#d6ebff'];
+  const back=night?'#1c2548':dusk||dawn?'#6f5f93':'#8ea6cf',front=night?'#0b1024':dusk||dawn?'#33284f':'#344565',lit=night||dusk;
+  let s=`<svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#fff6d0" stop-opacity=".9"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></radialGradient></defs><rect width="600" height="340" fill="url(#sk)"/>`;
+  if(night){for(let i=0;i<60;i++)s+=`<circle cx="${(r()*600).toFixed(0)}" cy="${(r()*190).toFixed(0)}" r="${(r()*1.3+.3).toFixed(1)}" fill="#fff" opacity="${(r()*.6+.3).toFixed(2)}"/>`}
+  const t=night?((hr+24-19.5)%24)/10.5:(hr-6)/13.5, cx=70+460*t, cy=250-200*Math.sin(Math.PI*Math.min(Math.max(t,0),1));
+  s+=night?`<circle cx="${cx}" cy="${cy}" r="40" fill="url(#gl)" opacity=".5"/><circle cx="${cx}" cy="${cy}" r="16" fill="#f4f1e0"/><circle cx="${cx+7}" cy="${cy-4}" r="14" fill="${sky[0]}" opacity=".9"/>`
+          :`<circle cx="${cx}" cy="${cy}" r="70" fill="url(#gl)"/><circle cx="${cx}" cy="${cy}" r="24" fill="${dusk||dawn?'#ffcf7a':'#fff3b0'}"/>`;
+  const layer=(fill,minH,maxH,win)=>{let x=-10,o='';while(x<610){const w=22+r()*42,h=minH+r()*(maxH-minH),y=300-h;o+=`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${(h+40).toFixed(0)}" fill="${fill}"/>`;
+    const k=r();if(k<.12)o+=`<path d="M${x+w/2-6} ${y}L${x+w/2} ${y-28}L${x+w/2+6} ${y}Z" fill="${fill}"/>`;else if(k<.22)o+=`<path d="M${x+w/2} ${y}V${y-22}" stroke="${fill}" stroke-width="2"/>`;else if(k<.3)o+=`<path d="M${x} ${y}A${w/2} ${w/2.4} 0 0 1 ${x+w} ${y}Z" fill="${fill}"/>`;
+    if(win){for(let yy=y+8;yy<292;yy+=13)for(let xx=x+5;xx<x+w-7;xx+=10){const on=lit?r()<.45:r()<.08;if(on)o+=`<rect x="${xx.toFixed(0)}" y="${yy.toFixed(0)}" width="5" height="7" fill="${lit?'#ffd36b':'#cfe0ff'}" opacity="${lit?.9:.5}"/>`}}
+    x+=w+(r()<.3?4:0)}return o};
+  s+=layer(back,90,190,false)+layer(front,40,130,true)+`<rect y="298" width="600" height="42" fill="${front}"/></svg>`;
+  return s}
+
+/* ---------- top-level UI ---------- */
+function tabsUI(){$('#tabs').innerHTML=TABS.map(([id,t])=>`<button role="tab" type="button" data-t="${id}" aria-selected="${id===tab}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[id]}</svg>${t}</button>`).join('')}
+function panelUI(){
+  const s=saved(),list=[...(s.tokyo?[]:[TOKYO]),...Object.values(s)];
+  $('#panel').innerHTML=`<h3>My guides</h3>${list.map(g=>`<div class="gl"><button type="button" data-open="${esc(slug(g.city))}">${esc(g.city)} <small>· ${esc(g.country)}</small></button>${s[slug(g.city)]?`<button class="x" type="button" data-del="${esc(slug(g.city))}" aria-label="Delete ${esc(g.city)}">×</button>`:''}</div>`).join('')}
+  <div class="lab" style="margin-top:12px">Try a new city</div><div class="chips">${SUGGEST.filter(c=>!s[slug(c)]).map(c=>`<button class="ghost" type="button" data-new="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  ${inClaude?'':`<details${store.get('fv-key')?'':' open'}><summary>Writing new guides</summary><p class="note">This app asks Claude through your own Anthropic API key. The key is kept only on this device and sent only to api.anthropic.com. Saved guides work offline without it.</p>
+  <input id="key" type="password" autocomplete="off" placeholder="${store.get('fv-key')?'Key saved — paste to replace':'sk-ant-…'}" aria-label="Anthropic API key"><div class="chips"><button class="sm" type="button" id="savekey">Save key</button>${store.get('fv-key')?'<button class="ghost sm" type="button" id="delkey">Remove key</button>':''}</div></details>`}
+  <details><summary>Move or back up guides</summary><p class="note">Copy your guides here, then paste them into First Visit on another device or in Claude.</p><div class="chips"><button class="ghost sm" type="button" id="exp">Copy all guides</button></div><textarea id="imp" placeholder="Paste guides here to import" aria-label="Guides to import"></textarea><div class="chips"><button class="sm" type="button" id="doimp">Import</button></div><div class="note" id="impmsg"></div></details>`}
+function status(t,spin){$('#status').classList.toggle('on',!!t);$('#stxt').textContent=t;$('#status .dot').style.display=spin?'':'none'}
+function setHash(){try{const h='#'+slug(current.city)+(tab==='overview'?'':'-'+tab);if(location.hash!==h)history.replaceState(null,'',h)}catch(e){}}
+
+/* ---------- views ---------- */
+const li=a=>`<ul class="list">${arr(a).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+const maps=(n,c)=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(n+', '+c)}`;
+const missing=what=>`<div class="empty">This guide was saved before ${what} was added. Use “Rewrite this guide” on the Overview tab to get it.</div>`;
+function checklist(id,title,items){
+  if(!arr(items).length)return'';const k='fv-chk-'+slug(current.city),st=store.get(k)||{};const done=items.filter(x=>st[id+x]).length;
+  return `<div class="card check"><h3>${title}</h3><div class="prog"><span style="width:${items.length?done/items.length*100:0}%"></span></div><div class="lab">${done} of ${items.length} done</div>${items.map(x=>`<label><input type="checkbox" data-ck="${esc(id+x)}" ${st[id+x]?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div>`}
+
+const V={
+overview(g){const gl=g.glance||{};return `<div class="hero"><div class="htxt"><div class="lab">Destination</div><div class="city">${esc(g.city)}</div><div class="lab">${esc(g.country)}</div>
+  <div class="codes">${arr(g.iata).map(c=>`<span class="code">${esc(c)}</span>`).join('')}</div><p style="margin:4px 0 0;max-width:56ch">${esc(g.summary)}</p>
+  <div class="actions"><button class="ghost" type="button" id="regen">Rewrite this guide</button><button class="ghost" type="button" id="copy">Copy as text</button></div><div class="note">${esc(!g.generatedAt?'':/^\d/.test(g.generatedAt)?'Written '+g.generatedAt:g.generatedAt)}</div></div>
+  <div class="scene"><div id="sky"></div><div class="clockcard"><div class="lab">Local time</div><div class="clock" id="clk">--:--</div><div id="day" style="font-weight:600"></div><div id="diff" style="font-size:15px"></div></div></div></div>
+  <div class="glance">${[['Currency',gl.currency],['Language',gl.language],['Plugs & voltage',gl.plugs],['Emergency',gl.emergency],['Tipping',gl.tipping],['Tap water',gl.water],['Traffic drives on',gl.drivingSide],['Best time to go',gl.bestTime]].filter(x=>x[1]).map(([k,v])=>`<div><span class="lab">${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
+  <h2>Calling home: the next 24 hours</h2><div class="card"><div class="strip" id="strip"></div><div class="legend"><span><i style="background:#ffe9b8"></i>Awake hours (08–22)</span><span><i style="background:#2b3556"></i>Night</span><span><i style="background:var(--red)"></i>Good time to call — both awake</span></div></div>
+  <h2>Weather through the year</h2>${arr(g.climate).length===12?`<div class="card"><div class="fig" id="clim"></div><div class="legend"><span><i style="background:var(--red)"></i>Average high °C</span><span><i style="background:#2350b8"></i>Average low °C</span><span><i style="background:#2350b8;opacity:.25"></i>Rainfall mm</span></div><div class="note">This month is highlighted. Long-run averages.</div></div>`:missing('the climate chart')}
+  <h2>Before you go</h2><div class="cols">${checklist('p','Things to sort out',arr(g.prep))||missing('the checklist')}${checklist('k','Worth packing',arr(g.pack))}</div>
+  <h2>A gentle first day</h2><div class="card"><ol class="list" style="padding-left:1.3em">${arr(g.firstDay).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`},
+arrive(g){const a=arr(g.arrival),mx=Math.max(...a.map(x=>num(x.mins)||0),1),groups=[...new Set(a.map(x=>x.from))],T=g.transit||{};
+  return `<h2 style="margin-top:0">Getting in from the airport</h2><div class="cols">${groups.map(f=>`<div class="card"><h3>${esc(f)}</h3><div class="rows" style="margin-top:10px">${a.filter(x=>x.from===f).map(x=>{const m=num(x.mins);return `<div class="row"><div class="t"><b>${esc(x.option)}</b><span class="nw">${esc(x.cost)}</span></div>${m?`<div class="track"><span class="${/taxi|uber|bolt|car|ride/i.test(x.option)?'c':''}" style="width:${Math.max(6,m/mx*100)}%"></span></div>`:''}<small><b class="nw">${esc(x.time)}</b> · ${esc(x.note)}</small></div>`}).join('')}</div></div>`).join('')}</div>
+  <div class="legend"><span><i style="background:var(--red)"></i>Public transport</span><span><i style="background:#2350b8"></i>Taxi or car</span><span>Bar length = typical journey time · fares approximate</span></div>
+  <h2>Public transport</h2><div class="cols"><div><p style="margin-top:0">${esc(T.summary)}</p><div class="card"><h3>Ticket or pass to get</h3><p>${esc(T.pass)}</p></div><div class="card" style="margin-top:12px"><h3>Hours</h3><p>${esc(T.hours)}</p></div></div><div class="card"><h3>Tips</h3>${li(T.tips)}</div></div>
+  <h2>Taxis & ride share</h2><div class="grid">${arr(g.rides).map(r=>`<div class="card"><h3>${esc(r.name)}</h3><div class="lab">${esc(r.type)}</div><p>${esc(r.note)}</p></div>`).join('')}</div>`},
+explore(g){const see=arr(g.see),stay=arr(g.stay),hasMap=[...see,...stay].filter(p=>num(p.lat)!==null&&num(p.lng)!==null).length>=3;
+  return `<h2 style="margin-top:0">Where things are</h2>${hasMap?`<div class="card"><div class="fig" id="map" style="min-height:380px"></div><div class="legend"><span><i style="background:var(--red);border-radius:50%"></i>Places to visit</span><span><i style="background:#2350b8;border-radius:50%"></i>Areas to stay</span><span>Tap a pin to jump to it · schematic, positions approximate</span></div></div>`:missing('the map')}
+  <h2>Places to visit</h2><div class="grid">${see.map((p,i)=>`<div class="card" id="s${i}"><h3><span class="num">${i+1}</span>${esc(p.name)}</h3><p>${esc(p.why)}</p>${p.tip?`<p class="tip">Tip: ${esc(p.tip)}</p>`:''}<p><a href="${maps(p.name,g.city)}" target="_blank" rel="noopener">Open in Google Maps</a></p></div>`).join('')}</div>
+  <h2>Things to do</h2><div class="grid">${arr(g.do).map(p=>`<div class="card"><h3>${esc(p.name)}</h3><p>${esc(p.why)}</p></div>`).join('')}</div>
+  <h2>Where to stay</h2><div class="grid">${stay.map((a,i)=>`<div class="card" id="a${i}"><h3><span class="num b">${String.fromCharCode(65+i)}</span>${esc(a.area)}</h3><p>${esc(a.good)}</p></div>`).join('')}</div>`},
+eat(g){return `<h2 style="margin-top:0">Food & drink to try</h2><div class="grid">${arr(g.food).map(f=>`<div class="card"><h3>${esc(f.name)}</h3><p>${esc(f.what)}</p><p><a href="${maps(f.name+' restaurant',g.city)}" target="_blank" rel="noopener">Find nearby</a></p></div>`).join('')}</div>`},
+culture(g){const E=g.etiquette||{},D=g.dress||{};return `<h2 style="margin-top:0">Local customs & etiquette</h2><div class="cols"><div class="card yes"><h3>Do</h3>${li(E.do)}</div><div class="card no"><h3>Don’t</h3>${li(E.dont)}</div></div>
+  <h2>How to dress</h2><p style="margin-top:0;max-width:65ch">${esc(D.summary)}</p><div class="card">${li(D.tips)}</div>
+  <h2>Useful phrases</h2><p class="note" style="margin-top:-6px">Tap “Show” to display a phrase in large type for someone to read.</p><table class="stack"><thead><tr><th>English</th><th>Local</th><th>Say it</th><th></th></tr></thead><tbody>${arr(g.phrases).map((p,i)=>`<tr><td>${esc(p.en)}</td><td><b>${esc(p.local)}</b>${p.script&&p.script!==p.local?`<br>${esc(p.script)}`:''}</td><td class="say">${esc(p.say)}</td><td><button class="ghost" type="button" data-ph="${i}" style="min-height:36px;padding:4px 12px">Show</button></td></tr>`).join('')}</tbody></table>`},
+tips(g){const M=g.money||{},S=g.safety||{},fx=g.fx||{};return `<h2 style="margin-top:0">Money</h2><div class="cols">${fx.code&&num(fx.perEUR)?`<div class="card"><h3>Currency converter</h3><div class="conv" style="margin-top:10px"><label><span class="lab">You pay in</span><select id="home">${['EUR','GBP','USD','DKK'].map(c=>`<option>${c}</option>`).join('')}</select></label><label><span class="lab">Rate (1 → ${esc(fx.code)})</span><input id="rate" inputmode="decimal"></label>
+  <label><span class="lab" id="hl">Amount</span><input id="amtH" inputmode="decimal" value="10"></label><label><span class="lab">${esc(fx.code)}</span><input id="amtL" inputmode="decimal"></label></div><table style="margin-top:12px" id="fxt"></table><div class="note">Approximate rate from when the guide was written — edit it to today's rate.</div></div>`:missing('the converter')}
+  <div class="card"><h3>Cash or card?</h3><p>${esc(M.summary)}</p>${li(M.tips)}</div></div>
+  <h2>Staying safe</h2><div class="cols"><div class="card"><h3>Emergency</h3><div class="big">${esc(g.glance?.emergency||'')}</div><p>${esc(S.summary)}</p></div><div class="card no"><h3>Watch out for</h3>${li(S.scams)}</div></div>
+  <h2>Phone, data & apps</h2><p style="margin-top:0;max-width:65ch">${esc(g.connectivity)}</p><div class="grid">${arr(g.apps).map(a=>`<div class="card"><h3>${esc(a.name)}</h3><p>${esc(a.use)}</p></div>`).join('')}</div>`}
+};
+
+/* ---------- charts ---------- */
+function drawClimate(){const s=$('#clim');if(!s||!current)return;const c=arr(current.climate);if(c.length!==12)return;
+  const W=s.clientWidth,H=s.clientHeight,nar=W<520,L=34,R=nar?8:58,T=12,B=26,w=(W-L-R)/12;
+  const his=c.map(x=>num(x.hi)??0),los=c.map(x=>num(x.lo)??0),rain=c.map(x=>num(x.rain)??0);
+  const tmin=Math.floor(Math.min(...los,0)/5)*5,tmax=Math.ceil(Math.max(...his)/5)*5+5,rmax=Math.max(...rain,10)*1.15;
+  const y=v=>T+(H-T-B)*(1-(v-tmin)/(tmax-tmin)),yr=v=>(H-B)-(H-T-B)*v/rmax,xc=i=>L+w*i+w/2,cm=new Date().getMonth();
+  let o=`<svg viewBox="0 0 ${W} ${H}">`;o+=`<rect x="${L+w*cm}" y="${T}" width="${w}" height="${H-T-B}" fill="var(--soft)"/>`;
+  for(let v=tmin;v<=tmax;v+=5){o+=`<line class="gridl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}°</text>`}
+  if(!nar)o+=`<text class="ax" x="${W-R+6}" y="${yr(rmax/1.15)+4}">${Math.round(rmax/1.15)}mm</text>`;
+  rain.forEach((v,i)=>o+=`<rect x="${L+w*i+w*.2}" y="${yr(v)}" width="${w*.6}" height="${H-B-yr(v)}" fill="#2350b8" opacity=".22" rx="2"/>`);
+  o+=`<path d="${his.map((v,i)=>(i?'L':'M')+xc(i)+' '+y(v)).join('')}${los.map((v,i)=>'L'+xc(11-i)+' '+y(los[11-i])).join('')}Z" fill="#e23b2e" opacity=".1"/>`;
+  [[his,'#e23b2e'],[los,'#2350b8']].forEach(([d,col])=>{o+=`<path d="${d.map((v,i)=>(i?'L':'M')+xc(i)+' '+y(v)).join('')}" fill="none" stroke="${col}" stroke-width="2.5"/>`;d.forEach((v,i)=>o+=`<circle cx="${xc(i)}" cy="${y(v)}" r="${i===cm?5:3}" fill="${col}"/>`)});
+  if(!nar)o+=`<text class="ax" x="${xc(cm)}" y="${y(his[cm])-10}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${his[cm]}° / ${los[cm]}°</text>`;
+  c.forEach((m,i)=>o+=`<text class="ax" x="${xc(i)}" y="${H-7}" text-anchor="middle"${i===cm?' style="fill:var(--ink);font-weight:700"':''}>${esc(nar?String(m.m).slice(0,1):m.m)}</text>`);
+  s.innerHTML=o+'</svg>'}
+function drawMap(){const s=$('#map');if(!s||!current)return;
+  const pts=[...arr(current.see).map((p,i)=>({...p,k:'s'+i,l:String(i+1),c:'#e23b2e'})),...arr(current.stay).map((p,i)=>({...p,name:p.area,k:'a'+i,l:String.fromCharCode(65+i),c:'#2350b8'}))].filter(p=>num(p.lat)!==null&&num(p.lng)!==null);
+  if(pts.length<3)return;const W=s.clientWidth,H=s.clientHeight,P=34;
+  const lat0=pts.reduce((a,p)=>a+ +p.lat,0)/pts.length,k=Math.cos(lat0*Math.PI/180);
+  const X=pts.map(p=>p.lng*k),Y=pts.map(p=>p.lat),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);
+  const sc=Math.min((W-2*P)/Math.max(x1-x0,1e-3),(H-2*P)/Math.max(y1-y0,1e-3)),ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;
+  pts.forEach(p=>{p.x=ox+(p.lng*k-x0)*sc;p.y=H-oy-(p.lat-y0)*sc});
+  for(let it=0;it<40;it++)for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01;if(d<30){const m=(30-d)/2;dx/=d;dy/=d;a.x-=dx*m;a.y-=dy*m;b.x+=dx*m;b.y+=dy*m}}
+  pts.forEach(p=>{p.x=Math.min(W-18,Math.max(18,p.x));p.y=Math.min(H-18,Math.max(18,p.y))});
+  const px=p=>p.x,py=p=>p.y;
+  let o=`<svg viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="var(--soft)" rx="10"/>`;
+  for(let gx=20;gx<W;gx+=40)o+=`<line class="gridl" x1="${gx}" x2="${gx}" y1="0" y2="${H}" opacity=".6"/>`;for(let gy=20;gy<H;gy+=40)o+=`<line class="gridl" y1="${gy}" y2="${gy}" x1="0" x2="${W}" opacity=".6"/>`;
+  const kmPx=sc/111,steps=[.5,1,2,5,10,20,50],km=steps.find(v=>v*kmPx>60)||50;
+  o+=`<g transform="translate(14 ${H-18})"><line x1="0" x2="${km*kmPx}" y1="0" y2="0" stroke="var(--ink)" stroke-width="3"/><text class="ax" x="0" y="-7">${km} km</text></g>`;
+  o+=`<g transform="translate(${W-26} 30)"><path d="M0 -14L6 6L0 2L-6 6Z" fill="var(--ink)"/><text class="ax" y="22" text-anchor="middle">N</text></g>`;
+  pts.forEach(p=>{o+=`<g data-go="${p.k}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(p.name)}"><circle cx="${px(p)}" cy="${py(p)+2}" r="14" fill="#000" opacity=".15"/><circle cx="${px(p)}" cy="${py(p)}" r="14" fill="${p.c}" stroke="#fff" stroke-width="2.5"/><text x="${px(p)}" y="${py(p)+5}" text-anchor="middle" fill="#fff" style="font:800 13px Archivo,sans-serif">${p.l}</text><title>${esc(p.name)}</title></g>`});
+  s.innerHTML=o+'</svg>'}
+const ro=new ResizeObserver(()=>{drawClimate();drawMap()});
+
+/* ---------- live bits ---------- */
+function tick(){if(!current||tab!=='overview')return;const tz=current.timezone;
+  try{const h=hm(tz);$('#clk').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit'}).format(new Date());
+    $('#day').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:tz,weekday:'long',day:'numeric',month:'long'}).format(new Date());
+    const om=offsetMin(tz),diff=(om+new Date().getTimezoneOffset())/60,o=om/60,utc='UTC'+(o>=0?'+':'−')+String(Math.abs(o)).replace('.5',':30').replace('.75',':45');
+    $('#diff').textContent=diff===0?`Same time as you · ${utc}`:`${Math.abs(diff)} h ${diff>0?'ahead of':'behind'} you · ${utc}`;
+    $('#sky').innerHTML=scene(current.city,h);
+    const me=Math.floor(hm(myTz)),them=Math.floor(h),aw=v=>v>=8&&v<22;
+    let st=`<div class="h">You</div>`,sc=`<div class="h">${esc(current.city.length>9?current.city.slice(0,8)+'…':current.city)}</div>`;
+    for(let i=0;i<24;i++){const a=(me+i)%24,b=(them+i)%24,ok=aw(a)&&aw(b),lb=i%6===0?' l6':'';st+=`<div class="${aw(a)?'d':'n'}${ok?' o':''}${lb}">${i%3===0?a:''}</div>`;sc+=`<div class="${aw(b)?'d':'n'}${ok?' o':''}${lb}">${i%3===0?b:''}</div>`}
+    $('#strip').innerHTML=st+sc;
+  }catch(e){$('#clk').textContent='—';$('#diff').textContent=tz||'';$('#sky').innerHTML=scene(current.city,12)}}
+
+function fxSetup(){const fx=current.fx;if(!$('#home')||!fx)return;
+  const rates={EUR:num(fx.perEUR),USD:num(fx.perUSD)??num(fx.perEUR),GBP:num(fx.perGBP)??num(fx.perEUR),DKK:num(fx.perEUR)/7.46};
+  const lang=(navigator.language||'').toUpperCase();let home=store.get('fv-home')||(lang.endsWith('GB')?'GBP':lang.endsWith('US')?'USD':lang.startsWith('DA')?'DKK':'EUR');
+  const fmt=v=>v>=100?Math.round(v).toLocaleString():(+v.toPrecision(3)).toLocaleString();
+  const table=()=>{const r=num($('#rate').value)||0;$('#fxt').innerHTML=`<thead><tr><th>${home}</th><th>${esc(fx.code)}</th><th>${esc(fx.code)}</th><th>${home}</th></tr></thead><tbody>${[1,5,10,20,50,100].map((v,i)=>{const l=[1,2,5,10,20,50][i]*Math.pow(10,Math.max(0,Math.floor(Math.log10(Math.max(r,1e-9)))+1));return `<tr><td class="nw">${v}</td><td class="nw">${fmt(v*r)}</td><td class="nw">${fmt(l)}</td><td class="nw">${r?fmt(l/r):'—'}</td></tr>`}).join('')}</tbody>`};
+  const setHome=c=>{home=c;$('#home').value=c;$('#hl').textContent=c;$('#rate').value=(+rates[c].toPrecision(4));$('#amtL').value=(+((num($('#amtH').value)||0)*rates[c]).toFixed(2));table()};
+  $('#home').onchange=e=>{store.set('fv-home',e.target.value);setHome(e.target.value)};
+  $('#rate').oninput=()=>{$('#amtL').value=(+((num($('#amtH').value)||0)*(num($('#rate').value)||0)).toFixed(2));table()};
+  $('#amtH').oninput=()=>{$('#amtL').value=(+((num($('#amtH').value)||0)*(num($('#rate').value)||0)).toFixed(2))};
+  $('#amtL').oninput=()=>{const r=num($('#rate').value);$('#amtH').value=r?(+((num($('#amtL').value)||0)/r).toFixed(2)):''};
+  setHome(rates[home]?home:'EUR')}
+
+/* ---------- render ---------- */
+function render(g,t){current=g;if(t)tab=t;tabsUI();
+  $('#out').innerHTML=V[tab](g);ro.disconnect();for(const id of ['#clim','#map'])if($(id))ro.observe($(id));
+  tick();clearInterval(timer);timer=setInterval(tick,30000);if(tab==='tips')fxSetup();
+  document.title=`${g.city} · First Visit`;setHash();
+  if($('#regen'))$('#regen').onclick=()=>generate(g.city,true);
+  if($('#copy'))$('#copy').onclick=async e=>{try{await navigator.clipboard.writeText(asText(g));e.target.textContent='Copied'}catch(x){e.target.textContent='Copy not allowed here'}}}
+function go(t){if(t===tab)return;tab=t;render(current);window.scrollTo({top:0})}
+
+function asText(g){const L=[`${g.city}, ${g.country} — first visit guide`,'',g.summary,''];Object.entries(g.glance||{}).forEach(([k,v])=>L.push(`${k}: ${v}`));
+  const sect=(h,a,f)=>{if(arr(a).length){L.push('',h);arr(a).forEach(x=>L.push('- '+f(x)))}};
+  sect('FROM THE AIRPORT',g.arrival,a=>`${a.from}: ${a.option} (${a.time}, ${a.cost}). ${a.note}`);sect('TAXIS',g.rides,r=>`${r.name}: ${r.note}`);
+  sect('FOOD',g.food,f=>`${f.name}: ${f.what}`);sect('SEE',g.see,p=>`${p.name}: ${p.why}`);sect('DO',g.do,p=>`${p.name}: ${p.why}`);
+  sect('DO (etiquette)',g.etiquette?.do,x=>x);sect("DON'T",g.etiquette?.dont,x=>x);sect('PHRASES',g.phrases,p=>`${p.en}: ${p.local} (${p.say})`);sect('BEFORE YOU GO',g.prep,x=>x);
+  return L.join('\n')}
+
+function prompt(city){return `You are an expert travel editor writing a practical brief for someone visiting "${city}" for the first time. Be accurate and current; name real airports, transit cards/passes and taxi or ride-share companies that actually operate there. Give prices in local currency, marked approximate. If "${city}" is not a recognisable city, return {"error":"short reason"}.
+Return ONLY JSON with exactly these keys:
+{"city":"","country":"","iata":["main airport codes"],"timezone":"IANA zone","summary":"2 sentences on the city's character for a newcomer",
+"glance":{"currency":"name, symbol, code","language":"","plugs":"plug types and voltage","emergency":"numbers","tipping":"","water":"is tap water safe","drivingSide":"Left or Right","bestTime":""},
+"fx":{"code":"ISO code","perEUR":number,"perUSD":number,"perGBP":number} (approximate units of local currency per 1 unit),
+"climate":[{"m":"Jan","hi":avg high °C,"lo":avg low °C,"rain":mm}] (exactly 12 months, long-run averages),
+"arrival":[{"from":"airport name (code)","option":"","mins":typical minutes as number,"time":"","cost":"","note":""}] (4-7 options incl. rail/metro, bus, taxi, ride share where legal),
+"transit":{"summary":"","pass":"which card/pass/app to buy and where","hours":"","tips":["4-5"]},
+"rides":[{"name":"","type":"","note":""}] (3-5 incl. official taxis),
+"food":[{"name":"","what":""}] (8 local dishes/drinks),
+"see":[{"name":"","why":"","tip":"","lat":number,"lng":number}] (8, accurate coordinates),
+"do":[{"name":"","why":""}] (6, incl. a day trip),
+"stay":[{"area":"","good":"","lat":number,"lng":number}] (4 neighbourhoods),
+"etiquette":{"do":["6"],"dont":["6"]},
+"dress":{"summary":"","tips":["4-5 incl. religious sites and seasons"]},
+"phrases":[{"en":"","local":"in Latin letters","script":"native script if not Latin, else same as local","say":"pronunciation"}] (6; if the local language is English, give useful local slang),
+"money":{"summary":"cash vs card","tips":["3"]},"safety":{"summary":"","scams":["3 common scams or cautions"]},
+"connectivity":"SIM/eSIM/Wi-Fi advice","apps":[{"name":"","use":""}] (4),
+"prep":["6 things to sort out before the trip, e.g. entry rules to check, tickets to pre-book, adapter"],"pack":["6 city- or climate-specific items"],
+"firstDay":["6 steps for an easy first day"]}
+Keep each text field under 30 words. British English.`}
+
+const inClaude=!!window.claude;
+const parseJ=t=>{const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw{message:'Claude didn’t return a guide. Try again.'};return JSON.parse(t.slice(a,b+1))};
+async function viaApi(key,p){
+  if(!navigator.onLine)throw{message:'You’re offline. Saved guides still work.'};
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:8000,messages:[{role:'user',content:p}]})});
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw{message:r.status===401?'That API key was rejected. Check it under My guides.':r.status===429||r.status===529?'Claude is busy — try again in a minute.':`Couldn’t write the guide (${r.status}) ${m}`}}
+  const j=await r.json();return parseJ(arr(j.content).map(c=>c.text||'').join(''))}
+async function generate(city,force){
+  city=city.trim();if(!city||busy)return;const k=slug(city);$('#panel').hidden=true;
+  if(!force){const g=find(k);if(g){render(g,'overview');return}}
+  const sample=inClaude?await window.claude.use('sample').catch(()=>null):null,key=store.get('fv-key');
+  if(!sample&&!key){status(inClaude?'Asking Claude isn’t available in this view.':'Add your Anthropic API key under My guides to write new guides.',false);if(!inClaude){panelUI();$('#panel').hidden=false}return}
+  busy=true;const t0=Date.now(),iv=setInterval(()=>status(`Writing your ${city} guide… ${Math.round((Date.now()-t0)/1000)} s (usually under a minute)`,true),1000);
+  status(`Writing your ${city} guide…`,true);
+  try{let g;
+    if(sample){try{g=await sample.json(prompt(city),{modelTier:'complex'})}
+    catch(e){if(e&&e.code)throw e;const r=await sample(prompt(city),{modelTier:'complex'});g=parseJ(r.text)}}
+    else g=await viaApi(key,prompt(city));
+    if(!g||g.error||!g.city)throw{message:g&&g.error?g.error:'That doesn’t look like a city I can write about.'};
+    g.generatedAt=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+    save(g);status('',false);$('#q').value='';render(g,'overview');window.scrollTo({top:0});
+  }catch(e){status(e&&e.code==='not_granted'?'Permission to ask Claude was declined.':e&&e.code==='rate_limited'?'Too many requests just now — try again in a minute.':(e&&e.message)||'Something went wrong. Try again.',false)}
+  finally{clearInterval(iv);busy=false}}
+
+/* ---------- events ---------- */
+$('#f').addEventListener('submit',e=>{e.preventDefault();generate($('#q').value)});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)});
+$('#tabs').addEventListener('keydown',e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const i=TABS.findIndex(t=>t[0]===tab),n=TABS[(i+(e.key==='ArrowRight'?1:5))%6][0];go(n);$(`[data-t="${n}"]`).focus()});
+$('#mine').addEventListener('click',e=>{e.stopPropagation();const p=$('#panel');if(p.hidden)panelUI();p.hidden=!p.hidden;$('#mine').setAttribute('aria-expanded',String(!p.hidden))});
+$('#panel').addEventListener('click',e=>{e.stopPropagation();const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]'),n=e.target.closest('[data-new]');
+  if(o){$('#panel').hidden=true;render(find(o.dataset.open),'overview')}
+  if(d){const s=saved();delete s[d.dataset.del];store.set('fv-guides',s);if(current&&slug(current.city)===d.dataset.del)render(TOKYO,'overview');panelUI()}
+  if(n)generate(n.dataset.new);
+  if(e.target.id==='savekey'){const v=$('#key').value.trim();if(v){store.set('fv-key',v);panelUI();status('Key saved. Search any city to write a guide.',false)}}
+  if(e.target.id==='delkey'){try{localStorage.removeItem('fv-key')}catch(x){}panelUI()}
+  if(e.target.id==='exp'){const txt=JSON.stringify(saved());navigator.clipboard.writeText(txt).then(()=>{$('#impmsg').textContent=`Copied ${Object.keys(saved()).length} guides.`},()=>{$('#imp').value=txt;$('#imp').select();$('#impmsg').textContent='Copy the text above.'})}
+  if(e.target.id==='doimp'){try{const o=JSON.parse($('#imp').value),list=Array.isArray(o)?o:o.city?[o]:Object.values(o);let c=0;for(const g of list)if(g&&g.city&&g.country){save(g);c++}panelUI();status(`Imported ${c} guide${c===1?'':'s'}.`,false)}catch(x){$('#impmsg').textContent='That doesn’t look like exported guides.'}}});
+document.addEventListener('click',()=>{$('#panel').hidden=true;$('#mine').setAttribute('aria-expanded','false')});
+$('#out').addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(!c)return;const k='fv-chk-'+slug(current.city),st=store.get(k)||{};st[c.dataset.ck]=c.checked;store.set(k,st);const card=c.closest('.card'),all=card.querySelectorAll('[data-ck]'),done=[...all].filter(x=>x.checked).length;card.querySelector('.prog span').style.width=done/all.length*100+'%';card.querySelector('.lab').textContent=`${done} of ${all.length} done`});
+$('#out').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),p=e.target.closest('[data-ph]');
+  if(g){const el=document.getElementById(g.dataset.go);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}}
+  if(p){const ph=arr(current.phrases)[+p.dataset.ph];if(!ph)return;$('#ovl').textContent=ph.en;$('#ovs').textContent=ph.script||ph.local;$('#ovr').textContent=ph.script&&ph.script!==ph.local?ph.local:ph.say;$('#ov').hidden=false;$('#ovx').focus()}});
+$('#out').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-go]'))e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))});
+$('#ovx').onclick=()=>{$('#ov').hidden=true};$('#ov').onclick=e=>{if(e.target.id==='ov')$('#ov').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#ov').hidden=true;$('#panel').hidden=true}});
+function fromHash(){const h=location.hash.slice(1);if(!h)return null;const t=TABS.map(x=>x[0]).find(t=>h.endsWith('-'+t));const k=t?h.slice(0,-(t.length+1)):h;const g=find(k);return g?{g,t:t||'overview'}:null}
+window.addEventListener('hashchange',()=>{const r=fromHash();if(r&&(r.g!==current||r.t!==tab))render(r.g,r.t)});
+if(!inClaude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const r0=fromHash();render(r0?r0.g:TOKYO,r0?r0.t:'overview');
+}
+</script>
+</body>
+</html>
