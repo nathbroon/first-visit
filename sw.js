@@ -1,5 +1,5 @@
 // First Visit service worker: app works offline; page updates arrive when online.
-const CACHE = 'first-visit-v1';
+const CACHE = 'first-visit-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
